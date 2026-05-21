@@ -1,0 +1,6 @@
+node_modules/
+.env
+backend/data/
+backend/outputs/
+*.log
+.DS_Store

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ShortForge v2 — AI Video Studio</title>
+<style>
+:root{--accent:#E24B4A;--accent-h:#c43c3b;--bg:#fff;--bg2:#f7f7f5;--bg3:#f0efec;--border:rgba(0,0,0,.1);--border2:rgba(0,0,0,.18);--text:#1a1a1a;--text2:#555;--text3:#999;--r:8px;--rl:12px;--green:#3B6D11;--green-bg:#EAF3DE;--blue:#185FA5;--blue-bg:#E6F1FB;--amber:#854F0B;--amber-bg:#FAEEDA;--red-bg:#FCEBEB;--red:#A32D2D}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg2:#242422;--bg3:#2c2c2a;--border:rgba(255,255,255,.09);--border2:rgba(255,255,255,.18);--text:#f0eeea;--text2:#aaa;--text3:#555}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);font-size:14px;line-height:1.5}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:196px;flex-shrink:0;background:var(--bg2);border-right:.5px solid var(--border);display:flex;flex-direction:column}
+.logo{padding:14px 16px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;border-bottom:.5px solid var(--border)}
+.logo-ic{width:26px;height:26px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;flex-shrink:0}
+.nsec{font-size:10px;color:var(--text3);padding:10px 14px 3px;text-transform:uppercase;letter-spacing:.08em}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:13px;color:var(--text2);cursor:pointer;border-right:2px solid transparent;transition:all .15s;user-select:none}
+.ni:hover{background:var(--bg);color:var(--text)}
+.ni.on{background:var(--bg);color:var(--text);font-weight:500;border-right-color:var(--accent)}
+.ni.locked{opacity:.35;pointer-events:none}
+.sfooter{margin-top:auto;padding:12px 14px;font-size:11px;color:var(--text3);border-top:.5px solid var(--border)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{padding:10px 18px;background:var(--bg);border-bottom:.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tb-title{font-size:14px;font-weight:500}
+.tb-right{display:flex;gap:8px;align-items:center}
+.sdot{width:8px;height:8px;border-radius:50%;background:#ccc;flex-shrink:0}
+.sdot.ok{background:#639922}.sdot.err{background:var(--accent)}
+.content{flex:1;overflow-y:auto;padding:18px}
+.sec{display:none}.sec.on{display:block}
+.lbl{font-size:12px;color:var(--text2);display:block;margin-bottom:5px}
+.field{margin-bottom:13px}
+textarea,input[type=text],input[type=datetime-local],select{width:100%;padding:8px 10px;border-radius:var(--r);border:.5px solid var(--border2);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;resize:vertical;transition:border-color .15s}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent)}
+.mtabs{display:flex;gap:3px;background:var(--bg2);padding:3px;border-radius:var(--r);margin-bottom:13px}
+.mtab{flex:1;padding:6px;font-size:12px;text-align:center;cursor:pointer;border-radius:6px;color:var(--text2);border:none;background:transparent;font-family:inherit;transition:all .15s}
+.mtab.on{background:var(--bg);color:var(--text);font-weight:500;border:.5px solid var(--border)}
+.mpanel{display:none}.mpanel.on{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.chip{padding:5px 11px;border-radius:20px;border:.5px solid var(--border2);font-size:12px;cursor:pointer;color:var(--text2);transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--border);color:var(--text)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:13px}
+.scard{padding:9px 11px;border-radius:var(--r);border:.5px solid var(--border);cursor:pointer;transition:all .15s}
+.scard:hover{border-color:var(--border2)}
+.scard.on{border-color:var(--accent);background:var(--red-bg)}
+.scard-name{font-size:12px;font-weight:500;color:var(--text)}
+.scard-meta{font-size:11px;color:var(--text2);margin-top:1px}
+.btn{padding:7px 13px;border-radius:var(--r);font-size:13px;cursor:pointer;border:.5px solid var(--border2);background:transparent;color:var(--text);display:inline-flex;align-items:center;gap:6px;font-family:inherit;transition:all .15s}
+.btn:hover{background:var(--bg2)}.btn:active{transform:scale(.98)}
+.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-p:hover{background:var(--accent-h)}.btn-p:disabled{background:#F09595;cursor:not-allowed;transform:none}
+.btn-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.gbtn{width:100%;padding:11px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;transition:background .15s}
+.gbtn:hover{background:var(--accent-h)}.gbtn:disabled{background:#F09595;cursor:not-allowed}
+.card{border:.5px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:13px;background:var(--bg)}
+.ch{padding:9px 13px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid var(--border)}
+.ct{font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:7px}
+.cb{padding:13px}
+.badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+.b-red{background:var(--red-bg);color:var(--red)}.b-green{background:var(--green-bg);color:var(--green)}
+.b-blue{background:var(--blue-bg);color:var(--blue)}.b-amber{background:var(--amber-bg);color:var(--amber)}
+.ib{width:27px;height:27px;border-radius:var(--r);border:.5px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s}
+.ib:hover{background:var(--bg2);color:var(--text)}
+.sb{padding:9px 0;border-bottom:.5px solid var(--border);font-size:13px;color:var(--text);line-height:1.6}
+.sb:last-child{border-bottom:none}.sb-tag{font-size:10px;font-weight:600;color:var(--accent);margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em}
+.sbgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sbf{border:.5px solid var(--border);border-radius:var(--r);overflow:hidden}
+.sbv{height:60px;display:flex;align-items:center;justify-content:center;background:var(--bg2);font-size:11px;color:var(--text2);text-align:center;padding:6px}
+.sbc{padding:5px 7px;font-size:11px;color:var(--text2)}
+.cap-line{display:flex;gap:10px;padding:5px 0;border-bottom:.5px solid var(--border);font-size:13px}
+.cap-line:last-child{border-bottom:none}.cap-t{font-size:11px;color:var(--accent);font-weight:500;min-width:36px;margin-top:2px;flex-shrink:0}
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ccard{border:.5px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+.cprev{width:100%;background:var(--bg3);aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;position:relative;font-size:12px;color:var(--text2)}
+.cprev.land{aspect-ratio:16/9}.cprev.sq{aspect-ratio:1/1}
+.cprev video{width:100%;height:100%;object-fit:cover}
+.cinfo{padding:8px 10px}.ctitle{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px}.cmeta{font-size:11px;color:var(--text2)}
+.pwrap{padding:7px 10px;background:var(--bg2);border-top:.5px solid var(--border)}
+.pbar{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s}
+.vocard{border:.5px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:13px;background:var(--bg)}
+.vowave{height:52px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text2);gap:10px;border-bottom:.5px solid var(--border)}
+.stcard{border:.5px solid var(--border);border-radius:var(--rl);margin-bottom:13px;background:var(--bg);overflow:hidden}
+.stprog{height:5px;background:var(--bg3)}.stfill{height:100%;background:var(--accent);transition:width .5s}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+.spin-d{border-color:rgba(0,0,0,.1);border-top-color:var(--accent)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.thinking{display:flex;align-items:center;gap:10px;padding:2rem;color:var(--text2);font-size:13px;justify-content:center}
+.statr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px}
+.stat{background:var(--bg2);border-radius:var(--r);padding:9px;text-align:center}
+.statn{font-size:18px;font-weight:600;color:var(--text)}.statl{font-size:11px;color:var(--text2);margin-top:2px}
+.divider{height:.5px;background:var(--border);margin:13px 0}
+.err{padding:11px 13px;background:var(--red-bg);border:.5px solid #F7C1C1;border-radius:var(--r);font-size:13px;color:var(--red);margin-bottom:13px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--text);color:var(--bg);padding:9px 15px;border-radius:var(--r);font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.pcard{padding:10px 12px;border-radius:var(--r);border:.5px solid var(--border);cursor:pointer;transition:all .15s}
+.pcard:hover{border-color:var(--border2)}.pcard.conn{border-color:#639922;background:var(--green-bg)}
+.pcard-name{font-size:13px;font-weight:500;color:var(--text)}.pcard-s{font-size:11px;color:var(--text2);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="logo"><div class="logo-ic">⚡</div>ShortForge</div>
+    <div class="nsec">Create</div>
+    <div class="ni on" data-sec="create" onclick="nav(this)">✏️ Generate</div>
+    <div class="ni locked" data-sec="output" id="n-output" onclick="nav(this)">📄 Script</div>
+    <div class="ni locked" data-sec="videos" id="n-videos" onclick="nav(this)">🎬 Videos</div>
+    <div class="ni locked" data-sec="voiceover" id="n-voice" onclick="nav(this)">🎙 Voiceover</div>
+    <div class="ni locked" data-sec="stitch" id="n-stitch" onclick="nav(this)">🎞 Final video</div>
+    <div class="nsec">Distribute</div>
+    <div class="ni" data-sec="publish" onclick="nav(this)">🚀 Publish</div>
+    <div class="sfooter" id="sfooter">localhost:3001</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="sdot" id="sdot"></div>
+        <span class="tb-title" id="tbtitle">Generate</span>
+      </div>
+      <div class="tb-right">
+        <input type="text" id="srv-url" value="http://localhost:3001" style="width:170px;font-size:11px;padding:5px 8px" oninput="updSrv()"/>
+        <button class="btn" onclick="ping()" style="font-size:12px;padding:5px 10px">Ping</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- GENERATE -->
+      <div class="sec on" id="sec-create">
+        <div class="mtabs">
+          <button class="mtab on" onclick="sm('prompt',this)">✏️ Prompt</button>
+          <button class="mtab" onclick="sm('url',this)">🔗 URL</button>
+          <button class="mtab" onclick="sm('yt',this)">▶️ YouTube</button>
+        </div>
+        <div class="mpanel on" id="mp-prompt">
+          <div class="field"><label class="lbl">Video idea</label>
+          <textarea id="p-in" rows="4" placeholder="e.g. 5 insane facts about the Roman Empire that sound like lies but are 100% true. Brainrot style."></textarea></div>
+        </div>
+        <div class="mpanel" id="mp-url">
+          <div class="field"><label class="lbl">Article / Wikipedia URL</label><input type="text" id="u-in" placeholder="https://en.wikipedia.org/wiki/..."/></div>
+          <div class="field"><label class="lbl">Extra instructions</label><textarea id="u-extra" rows="2" placeholder="Focus on the most shocking parts..."></textarea></div>
+        </div>
+        <div class="mpanel" id="mp-yt">
+          <div class="field"><label class="lbl">YouTube URL</label><input type="text" id="y-in" placeholder="https://youtube.com/watch?v=..."/></div>
+          <div class="field"><label class="lbl">What to do with it</label><textarea id="y-extra" rows="2" placeholder="Summarise top 5 moments as brainrot short"></textarea></div>
+        </div>
+        <div class="divider"></div>
+        <div class="field"><label class="lbl">Video size</label>
+          <div class="sgrid" id="sz-cards">
+            <div class="scard on" data-size="shorts" onclick="pickSz(this)">
+              <div class="scard-name">Shorts / TikTok</div><div class="scard-meta">9:16 · 720×1280 vertical</div>
+            </div>
+            <div class="scard" data-size="landscape" onclick="pickSz(this)">
+              <div class="scard-name">YouTube landscape</div><div class="scard-meta">16:9 · 1280×720</div>
+            </div>
+            <div class="scard" data-size="square" onclick="pickSz(this)">
+              <div class="scard-name">Square</div><div class="scard-meta">1:1 · 1080×1080</div>
+            </div>
+            <div class="scard" data-size="reels" onclick="pickSz(this)">
+              <div class="scard-name">Instagram Reels</div><div class="scard-meta">9:16 · 720×1280</div>
+            </div>
+          </div>
+        </div>
+        <div class="field"><label class="lbl">Clip duration per scene</label>
+          <div class="chips" id="dur-chips">
+            <div class="chip" data-d="5" onclick="pickD(this)">5 seconds</div>
+            <div class="chip on" data-d="10" onclick="pickD(this)">10 seconds</div>
+          </div>
+        </div>
+        <div class="field"><label class="lbl">Style</label>
+          <div class="chips" id="stl-chips">
+            <div class="chip on" onclick="tog(this)">Brainrot</div>
+            <div class="chip" onclick="tog(this)">Educational</div>
+            <div class="chip" onclick="tog(this)">Storytelling</div>
+            <div class="chip" onclick="tog(this)">History</div>
+            <div class="chip" onclick="tog(this)">Dark humor</div>
+            <div class="chip" onclick="tog(this)">Facts</div>
+          </div>
+        </div>
+        <div class="field"><label class="lbl">Generate</label>
+          <div class="chips" id="out-chips">
+            <div class="chip on" onclick="tog(this)">Script</div>
+            <div class="chip on" onclick="tog(this)">Storyboard</div>
+            <div class="chip on" onclick="tog(this)">Captions</div>
+            <div class="chip" onclick="tog(this)">Hashtags</div>
+            <div class="chip" onclick="tog(this)">Title ideas</div>
+          </div>
+        </div>
+        <button class="gbtn" id="gbtn" onclick="generate()">⚡ Generate script + storyboard</button>
+      </div>
+
+      <!-- OUTPUT -->
+      <div class="sec" id="sec-output">
+        <div id="out-area"><div class="thinking"><div class="spin spin-d"></div>Claude is writing…</div></div>
+        <div id="out-actions" style="display:none" class="btn-row">
+          <button class="btn" onclick="copyAll()">📋 Copy</button>
+          <button class="btn" onclick="goVoiceover()">🎙 Generate voiceover</button>
+          <button class="btn btn-p" onclick="genAllVideos()">🎬 Generate video clips</button>
+        </div>
+      </div>
+
+      <!-- VIDEOS -->
+      <div class="sec" id="sec-videos">
+        <div id="vid-area"><div class="thinking"><div class="spin spin-d"></div>Submitting to Runway Gen-4…</div></div>
+        <div id="vid-actions" style="display:none" class="btn-row">
+          <button class="btn btn-p" onclick="goStitch()">🎞 Stitch into final video</button>
+        </div>
+      </div>
+
+      <!-- VOICEOVER -->
+      <div class="sec" id="sec-voiceover">
+        <div class="field"><label class="lbl">Voice</label>
+          <select id="voice-sel">
+            <option value="21m00Tcm4TlvDq8ikWAM">Rachel (Female, US — default)</option>
+            <option value="AZnzlk1XvdvUeBnXmlld">Domi (Female, US)</option>
+            <option value="EXAVITQu4vr4xnSDxMaL">Bella (Female, US)</option>
+            <option value="ErXwobaYiN019PkySvjV">Antoni (Male, US)</option>
+            <option value="VR6AewLTigWG4xSOukaG">Arnold (Male, US)</option>
+            <option value="pNInz6obpgDQGcFmaJgB">Adam (Male, US, deep)</option>
+            <option value="yoZ06aMxZJJ28mfd3POQ">Sam (Male, US)</option>
+          </select>
+        </div>
+        <div class="field"><label class="lbl">Narration text (auto-filled from script)</label>
+          <textarea id="vo-text" rows="6" placeholder="Narration will be filled automatically from your script…"></textarea>
+        </div>
+        <div class="field">
+          <label class="lbl">Stability <span id="stab-val" style="color:var(--text)">0.5</span></label>
+          <input type="range" id="stab" min="0" max="1" step="0.05" value="0.5" oninput="document.getElementById('stab-val').textContent=parseFloat(this.value).toFixed(2)"/>
+        </div>
+        <div class="field">
+          <label class="lbl">Clarity <span id="sim-val" style="color:var(--text)">0.75</span></label>
+          <input type="range" id="sim" min="0" max="1" step="0.05" value="0.75" oninput="document.getElementById('sim-val').textContent=parseFloat(this.value).toFixed(2)"/>
+        </div>
+        <div id="vo-result"></div>
+        <button class="gbtn" id="vo-btn" onclick="generateVoiceover()">🎙 Generate voiceover</button>
+      </div>
+
+      <!-- STITCH -->
+      <div class="sec" id="sec-stitch">
+        <div class="card">
+          <div class="ch"><span class="ct">🎞 Stitch clips into final video</span></div>
+          <div class="cb">
+            <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Combine all rendered video clips into one MP4. Optionally mix in your voiceover audio.</p>
+            <div class="field"><label class="lbl">Include voiceover</label>
+              <div class="chips">
+                <div class="chip on" id="vo-yes" onclick="toggleVo(true)">Yes — mix voiceover</div>
+                <div class="chip" id="vo-no" onclick="toggleVo(false)">No — silent / keep clip audio</div>
+              </div>
+            </div>
+            <div id="stitch-status"></div>
+            <button class="gbtn" id="stitch-btn" onclick="startStitch()">🎞 Stitch final video</button>
+          </div>
+        </div>
+        <div id="stitch-result"></div>
+      </div>
+
+      <!-- PUBLISH -->
+      <div class="sec" id="sec-publish">
+        <div class="field"><label class="lbl">Platforms</label>
+          <div class="pgrid">
+            <div class="pcard conn"><div class="pcard-name">▶ YouTube Shorts</div><div class="pcard-s" style="color:var(--green)">Connected</div></div>
+            <div class="pcard conn"><div class="pcard-name">♪ TikTok</div><div class="pcard-s" style="color:var(--green)">Connected</div></div>
+            <div class="pcard"><div class="pcard-name">◻ Instagram Reels</div><div class="pcard-s">Connect account</div></div>
+            <div class="pcard"><div class="pcard-name">✕ X / Twitter</div><div class="pcard-s">Connect account</div></div>
+          </div>
+        </div>
+        <div class="field"><label class="lbl">Caption</label><textarea id="pub-cap" rows="3" placeholder="Auto-filled from script…"></textarea></div>
+        <div class="field"><label class="lbl">Schedule</label><input type="datetime-local" id="sched"/></div>
+        <div class="btn-row">
+          <button class="btn" style="flex:1">📅 Schedule</button>
+          <button class="btn btn-p" style="flex:1">🚀 Post now</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let SRV = 'http://localhost:3001';
+let cur = { script: null, size: 'shorts', dur: 10, clips: [], voUrl: null, useVo: true };
+
+function updSrv(){ SRV = document.getElementById('srv-url').value.trim().replace(/\/$/,''); document.getElementById('sfooter').textContent = SRV.replace('http://',''); }
+async function ping(){
+  try{ const r = await fetch(`${SRV}/health`); const d = await r.json(); setDot(true); toast(`Backend OK · Runway ${d.runway?'✓':'✗'} · ElevenLabs ${d.elevenlabs?'✓':'✗'}`); }
+  catch(e){ setDot(false); toast('Cannot reach backend'); }
+}
+function setDot(ok){ document.getElementById('sdot').className='sdot '+(ok?'ok':'err'); }
+
+function nav(el){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('sec-'+el.dataset.sec).classList.add('on');
+  document.getElementById('tbtitle').textContent = el.textContent.trim();
+}
+function unlock(id){ const e=document.getElementById(id); if(e){e.classList.remove('locked');} }
+function navTo(sec){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('sec-'+sec).classList.add('on');
+  const ni = document.querySelector(`[data-sec="${sec}"]`);
+  if(ni){ ni.classList.add('on'); document.getElementById('tbtitle').textContent=ni.textContent.trim(); }
+}
+
+function sm(n,el){ document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('on')); document.querySelectorAll('.mpanel').forEach(p=>p.classList.remove('on')); el.classList.add('on'); document.getElementById('mp-'+n).classList.add('on'); }
+function tog(el){ el.classList.toggle('on'); }
+function pickSz(el){ document.querySelectorAll('.scard').forEach(c=>c.classList.remove('on')); el.classList.add('on'); cur.size=el.dataset.size; }
+function pickD(el){ document.querySelectorAll('#dur-chips .chip').forEach(c=>c.classList.remove('on')); el.classList.add('on'); cur.dur=parseInt(el.dataset.d); }
+function chips(id){ return [...document.querySelectorAll(`#${id} .chip.on`)].map(c=>c.textContent.trim()); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+function copyAll(){ navigator.clipboard.writeText(document.getElementById('out-area').innerText).then(()=>toast('Copied!')); }
+function toggleVo(yes){ cur.useVo=yes; document.getElementById('vo-yes').className='chip'+(yes?' on':''); document.getElementById('vo-no').className='chip'+(!yes?' on':''); }
+
+function getMode(){ const t=document.querySelector('.mtab.on'); if(!t)return'prompt'; const tx=t.textContent; if(tx.includes('URL'))return'url'; if(tx.includes('YouTube'))return'yt'; return'prompt'; }
+
+async function generate(){
+  const mode=getMode(); let idea='',sourceUrl='',youtubeUrl='';
+  if(mode==='prompt'){ idea=document.getElementById('p-in').value.trim(); if(!idea){toast('Enter an idea first');return;} }
+  else if(mode==='url'){ sourceUrl=document.getElementById('u-in').value.trim(); idea=document.getElementById('u-extra').value.trim(); if(!sourceUrl){toast('Paste a URL');return;} }
+  else { youtubeUrl=document.getElementById('y-in').value.trim(); idea=document.getElementById('y-extra').value.trim(); if(!youtubeUrl){toast('Paste a YouTube URL');return;} }
+
+  const btn=document.getElementById('gbtn'); btn.disabled=true; btn.innerHTML='<div class="spin"></div> Generating…';
+  document.getElementById('out-area').innerHTML='<div class="thinking"><div class="spin spin-d"></div>Claude is writing your video…</div>';
+  document.getElementById('out-actions').style.display='none';
+  unlock('n-output'); navTo('output');
+
+  try{
+    const res=await fetch(`${SRV}/api/generate-script`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({idea,sourceUrl,youtubeUrl,format:cur.size==='landscape'?'YouTube 16:9':'Short 9:16',style:chips('stl-chips').join(', ')||'Brainrot',outputs:chips('out-chips')})});
+    const j=await res.json(); if(!res.ok) throw new Error(j.error||'Server error');
+    cur.script=j.data;
+    renderOutput(j.data);
+    document.getElementById('out-actions').style.display='flex';
+    if(j.data.narration) document.getElementById('vo-text').value=j.data.narration;
+    if(j.data.script) document.getElementById('pub-cap').value=j.data.script.map(s=>s.text).join(' ').substring(0,300);
+    setDot(true);
+  }catch(e){ document.getElementById('out-area').innerHTML=`<div class="err">Error: ${esc(e.message)}</div>`; toast(e.message); setDot(false); }
+  finally{ btn.disabled=false; btn.innerHTML='⚡ Generate script + storyboard'; }
+}
+
+function renderOutput(d){
+  let h='';
+  if(d.title) h+=`<div class="statr"><div class="stat"><div class="statn" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.title)}</div><div class="statl">Title</div></div><div class="stat"><div class="statn">${esc(d.duration||'~60s')}</div><div class="statl">Duration</div></div><div class="stat"><div class="statn">${esc(d.style||cur.size)}</div><div class="statl">Style</div></div></div>`;
+  if(d.script?.length){ h+=`<div class="card"><div class="ch"><span class="ct">📝 Script <span class="badge b-red">AI</span></span><button class="ib" onclick="navigator.clipboard.writeText(document.getElementById('script-body').innerText).then(()=>toast('Copied!'))">📋</button></div><div class="cb" id="script-body">`;
+    d.script.forEach(s=>{ h+=`<div class="sb"><div class="sb-tag">${esc(s.tag)}</div>${esc(s.text)}</div>`; });
+    h+=`</div></div>`; }
+  if(d.storyboard?.length){ h+=`<div class="card"><div class="ch"><span class="ct">🎞 Storyboard</span><span class="badge b-blue">${d.storyboard.length} scenes</span></div><div class="cb"><div class="sbgrid">`;
+    d.storyboard.forEach((f,i)=>{ h+=`<div class="sbf"><div class="sbv">${esc(f.visual_desc||'Scene '+(i+1))}</div><div class="sbc">${esc(f.scene||'Scene '+(i+1))} · ${esc(f.duration||'')}</div></div>`; });
+    h+=`</div></div></div>`; }
+  if(d.captions?.length){ h+=`<div class="card"><div class="ch"><span class="ct">💬 Captions</span></div><div class="cb">`;
+    d.captions.forEach(c=>{ h+=`<div class="cap-line"><span class="cap-t">${esc(c.time)}</span><span>${esc(c.text)}</span></div>`; });
+    h+=`</div></div>`; }
+  if(d.hashtags?.length){ h+=`<div class="card"><div class="ch"><span class="ct"># Hashtags</span></div><div class="cb"><div class="chips" style="margin:0">`;
+    d.hashtags.forEach(ht=>{ h+=`<div class="chip on" style="cursor:default">${esc(ht)}</div>`; });
+    h+=`</div></div></div>`; }
+  if(d.titles?.length){ h+=`<div class="card"><div class="ch"><span class="ct">💡 Title ideas</span></div><div class="cb">`;
+    d.titles.forEach((t,i)=>{ h+=`<div class="sb"><div class="sb-tag">Option ${i+1}</div>${esc(t)}</div>`; });
+    h+=`</div></div>`; }
+  document.getElementById('out-area').innerHTML=h;
+}
+
+function goVoiceover(){ unlock('n-voice'); navTo('voiceover'); }
+
+async function generateVoiceover(){
+  const text=document.getElementById('vo-text').value.trim();
+  if(!text){ toast('No narration text'); return; }
+  const btn=document.getElementById('vo-btn'); btn.disabled=true; btn.innerHTML='<div class="spin"></div> Generating voiceover…';
+  document.getElementById('vo-result').innerHTML='<div class="thinking"><div class="spin spin-d"></div>ElevenLabs is rendering…</div>';
+  try{
+    const res=await fetch(`${SRV}/api/generate-voiceover`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({text,voiceId:document.getElementById('voice-sel').value,stability:parseFloat(document.getElementById('stab').value),similarity_boost:parseFloat(document.getElementById('sim').value)})});
+    const j=await res.json(); if(!res.ok) throw new Error(j.error||'Server error');
+    cur.voUrl=j.url;
+    document.getElementById('vo-result').innerHTML=`<div class="vocard"><div class="vowave">🎙 Voiceover ready</div><div style="padding:10px 13px;display:flex;align-items:center;gap:10px"><audio controls src="${SRV+j.url}" style="flex:1;height:32px"></audio><a href="${SRV+j.url}" download class="btn" style="font-size:12px">⬇ Download</a></div></div>`;
+    toast('Voiceover ready ✓');
+    setDot(true);
+  }catch(e){ document.getElementById('vo-result').innerHTML=`<div class="err">Error: ${esc(e.message)}</div>`; toast(e.message); }
+  finally{ btn.disabled=false; btn.innerHTML='🎙 Generate voiceover'; }
+}
+
+async function genAllVideos(){
+  if(!cur.script?.storyboard?.length){ toast('No storyboard — generate script first'); return; }
+  unlock('n-videos'); navTo('videos');
+  document.getElementById('vid-area').innerHTML='<div class="thinking"><div class="spin spin-d"></div>Submitting scenes to Runway Gen-4…</div>';
+  document.getElementById('vid-actions').style.display='none';
+  try{
+    const res=await fetch(`${SRV}/api/generate-all-scenes`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({storyboard:cur.script.storyboard,size:cur.size,duration:cur.dur})});
+    const j=await res.json(); if(!res.ok) throw new Error(j.error||'Server error');
+    cur.clips=j.clips;
+    renderClipGrid(j.clips);
+    startPolling(j.clips);
+  }catch(e){ document.getElementById('vid-area').innerHTML=`<div class="err">Error: ${esc(e.message)}</div>`; toast(e.message); }
+}
+
+function renderClipGrid(clips){
+  const ac=cur.size==='landscape'?'land':cur.size==='square'?'sq':'';
+  let h=`<div class="cgrid">`;
+  clips.forEach((c,i)=>{
+    const scene=cur.script?.storyboard?.[i]||{};
+    h+=`<div class="ccard" id="cc-${c.clipId||i}"><div class="cprev ${ac}" id="cp-${c.clipId||i}">${c.error?`<span style="color:var(--red);padding:8px;text-align:center;font-size:11px">Error: ${esc(c.error)}</span>`:'<div class="spin spin-d"></div>'}</div><div class="cinfo"><div class="ctitle">${esc(scene.scene||'Scene '+(i+1))}</div><div class="cmeta" id="cm-${c.clipId||i}">${c.error?'Failed':'Generating…'}</div></div>${!c.error?`<div class="pwrap"><div class="pbar"><div class="pfill" id="pf-${c.clipId||i}" style="width:5%"></div></div></div>`:''}</div>`;
+  });
+  h+=`</div>`;
+  document.getElementById('vid-area').innerHTML=h;
+}
+
+const pollers={};
+function startPolling(clips){ clips.forEach(c=>{ if(c.clipId&&!c.error) pollClip(c.clipId); }); }
+
+async function pollClip(clipId){
+  if(pollers[clipId]) clearTimeout(pollers[clipId]);
+  try{
+    const res=await fetch(`${SRV}/api/video-status/${clipId}`);
+    const j=await res.json();
+    const meta=document.getElementById(`cm-${clipId}`);
+    const pf=document.getElementById(`pf-${clipId}`);
+    const prev=document.getElementById(`cp-${clipId}`);
+    if(j.status==='succeeded'&&j.videoUrl){
+      if(meta) meta.innerHTML=`<span style="color:var(--green)">✓ Ready</span>`;
+      if(pf){ pf.style.width='100%'; }
+      if(prev) prev.innerHTML=`<video src="${j.videoUrl}" controls playsinline loop style="width:100%;height:100%;object-fit:cover"></video>`;
+      // Update cur.clips with videoUrl
+      const idx=cur.clips.findIndex(c=>c.clipId===clipId);
+      if(idx>=0) cur.clips[idx].videoUrl=j.videoUrl;
+      // Check if all done
+      const allDone=cur.clips.every(c=>c.videoUrl||c.error);
+      if(allDone){ document.getElementById('vid-actions').style.display='flex'; unlock('n-stitch'); toast('All clips ready — stitch them!'); }
+    } else if(j.status==='failed'){
+      if(meta) meta.innerHTML=`<span style="color:var(--red)">Failed</span>`;
+      if(pf){ pf.style.width='100%'; pf.style.background='var(--accent)'; }
+    } else {
+      const pct=j.progress?Math.round(j.progress*100):15;
+      if(pf) pf.style.width=pct+'%';
+      if(meta) meta.textContent=j.status==='running'?`Rendering… ${pct}%`:'In queue…';
+      pollers[clipId]=setTimeout(()=>pollClip(clipId),4000);
+    }
+  }catch(e){ pollers[clipId]=setTimeout(()=>pollClip(clipId),6000); }
+}
+
+function goStitch(){ unlock('n-stitch'); navTo('stitch'); }
+
+async function startStitch(){
+  const readyClips=cur.clips.filter(c=>c.videoUrl);
+  if(!readyClips.length){ toast('No ready clips to stitch'); return; }
+  const btn=document.getElementById('stitch-btn'); btn.disabled=true; btn.innerHTML='<div class="spin"></div> Stitching…';
+  document.getElementById('stitch-status').innerHTML='<div class="thinking"><div class="spin spin-d"></div>Downloading clips and stitching with FFmpeg…</div>';
+  document.getElementById('stitch-result').innerHTML='';
+
+  try{
+    const body={clips:readyClips,size:cur.size,title:cur.script?.title||'shortforge_video'};
+    if(cur.useVo&&cur.voUrl) body.voiceoverUrl=cur.voUrl;
+
+    const res=await fetch(`${SRV}/api/stitch`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await res.json(); if(!res.ok) throw new Error(j.error||'Server error');
+    pollStitch(j.renderId);
+  }catch(e){
+    document.getElementById('stitch-status').innerHTML=`<div class="err">Error: ${esc(e.message)}</div>`;
+    btn.disabled=false; btn.innerHTML='🎞 Stitch final video';
+  }
+}
+
+async function pollStitch(renderId){
+  try{
+    const res=await fetch(`${SRV}/api/stitch-status/${renderId}`);
+    const j=await res.json();
+    const pct=j.progress||0;
+    document.getElementById('stitch-status').innerHTML=`<div class="stcard"><div class="stprog"><div class="stfill" style="width:${pct}%"></div></div><div style="padding:9px 13px;font-size:13px;color:var(--text2)">${j.status==='succeeded'?'✓ Complete':j.status==='failed'?'✗ Failed':`Rendering… ${pct}%`}</div></div>`;
+    if(j.status==='succeeded'&&j.outputUrl){
+      const fullUrl=SRV+j.outputUrl;
+      document.getElementById('stitch-result').innerHTML=`<div class="card"><div class="ch"><span class="ct">🎬 Final video</span><span class="badge b-green">Ready</span></div><div class="cb"><video src="${fullUrl}" controls style="width:100%;border-radius:var(--r);margin-bottom:10px"></video><div class="btn-row"><a href="${fullUrl}" download class="btn btn-p" style="text-decoration:none">⬇ Download MP4</a><button class="btn" onclick="navTo('publish')">🚀 Publish</button></div></div></div>`;
+      document.getElementById('stitch-btn').disabled=false; document.getElementById('stitch-btn').innerHTML='🎞 Stitch final video';
+      toast('Final video ready! ✓');
+    } else if(j.status==='failed'){
+      document.getElementById('stitch-result').innerHTML=`<div class="err">Stitch failed: ${esc(j.error||'Unknown error')}</div>`;
+      document.getElementById('stitch-btn').disabled=false; document.getElementById('stitch-btn').innerHTML='🎞 Stitch final video';
+    } else { setTimeout(()=>pollStitch(renderId),3000); }
+  }catch(e){ setTimeout(()=>pollStitch(renderId),5000); }
+}
+
+ping();
+</script>
+</body>
+</html>
